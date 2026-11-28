@@ -1,0 +1,44 @@
+name: testes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  testes:
+    runs-on: ${{ matrix.so }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        so: [ubuntu-latest, windows-latest, macos-latest]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: "testes"
+        run: dotnet test testes/Hofstadter.Testes/Hofstadter.Testes.csproj -c Release --nologo -v q
+
+      - name: "os ultimos desvios da sequencia de Conway"
+        run: dotnet run --project ferramentas/Medidor/Medidor.csproj -c Release -- mallows
+
+      - name: "o maior desvio em cada oitava"
+        run: dotnet run --project ferramentas/Medidor/Medidor.csproj -c Release -- oitavas
+
+      - name: "a sequencia Q ate dez milhoes"
+        run: dotnet run --project ferramentas/Medidor/Medidor.csproj -c Release -- q
+
+      - name: "G contra a formula fechada"
+        run: dotnet run --project ferramentas/Medidor/Medidor.csproj -c Release -- g
+
+      - name: "figura-figura"
+        run: dotnet run --project ferramentas/Medidor/Medidor.csproj -c Release -- figura
+
+      - name: "o juiz contra a OEIS"
+        run: dotnet run --project ferramentas/Medidor/Medidor.csproj -c Release -- juiz
